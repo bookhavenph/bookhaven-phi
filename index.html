@@ -1,0 +1,367 @@
+"use client"
+
+import Image from "next/image"
+import Link from "next/link"
+import {
+  ArrowRight,
+  BookOpen,
+  Truck,
+  CreditCard,
+  Headphones,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { BookCard } from "@/components/books/book-card"
+import { useProductsStore } from "@/lib/store"
+import { categories } from "@/lib/mock-data"
+import { useState } from "react"
+
+const features = [
+  {
+    icon: Truck,
+    title: "Free Shipping",
+    description: "On orders over P1,500",
+  },
+  {
+    icon: CreditCard,
+    title: "Secure Payment",
+    description: "Multiple payment options",
+  },
+  {
+    icon: BookOpen,
+    title: "Wide Selection",
+    description: "Thousands of titles",
+  },
+  {
+    icon: Headphones,
+    title: "24/7 Support",
+    description: "Always here to help",
+  },
+]
+
+const testimonials = [
+  {
+    name: "Genelyn Balaba",
+    location: "Mandaue City",
+    rating: 5,
+    text: "BookHaven has the best selection of books!Limpyo and maayo kaayo ang pagka-package very sulit!! ",
+    avatar: "/images/gen.jpg",
+  },
+  {
+    name: "Caryl Ann Anciano",
+    location: "Pardo, Cebu City",
+    rating: 5,
+    text: "I love how easy it is to find books here. The prices are competitive too! Paspas ang delivery nila and very reliable jud sila. Recomended!",
+    avatar: "/images/Ril.jpg",
+  },
+  {
+    name: "Kimberly Jose",
+    location: "Niagara on the Lake, Canada",
+    rating: 5,
+    text: "My go-to online bookstore. The packaging is always secure and books arrive in perfect condition,even though it was delivered internationally",
+    avatar: "/images/kim.jpg",
+  },
+]
+
+export default function HomePage() {
+  const books = useProductsStore((state) => state.books)
+  const [featuredIndex, setFeaturedIndex] = useState(0)
+
+  const featuredBooks = books.filter((book) => book.isFeatured)
+  const bestsellers = books.filter((book) => book.isBestseller).slice(0, 4)
+  const newArrivals = books.filter((book) => book.isNewArrival).slice(0, 4)
+
+  const nextFeatured = () => {
+    setFeaturedIndex((prev) => (prev + 1) % featuredBooks.length)
+  }
+
+  const prevFeatured = () => {
+    setFeaturedIndex(
+      (prev) => (prev - 1 + featuredBooks.length) % featuredBooks.length
+    )
+  }
+
+  const currentFeatured = featuredBooks[featuredIndex]
+
+  return (
+    <div className="flex flex-col">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-secondary via-background to-secondary/50">
+        <div className="mx-auto max-w-7xl px-4 py-12 md:py-20">
+          <div className="grid items-center gap-8 lg:grid-cols-2">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-4 py-1.5 text-sm text-accent">
+                <Star className="h-4 w-4 fill-current" />
+                <span>New arrivals every week</span>
+              </div>
+              <h1 className="font-serif text-4xl font-bold leading-tight tracking-tight md:text-5xl lg:text-6xl">
+                Discover Your Next{" "}
+                <span className="text-primary">Favorite Read</span>
+              </h1>
+              <p className="max-w-lg text-lg text-muted-foreground">
+                Welcome to BookHaven, your cozy corner for books. Explore our
+                curated collection of bestsellers, classics, and hidden gems.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Button size="lg" asChild>
+                  <Link href="/books">
+                    Browse Books
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild>
+                  <Link href="/categories">View Categories</Link>
+                </Button>
+              </div>
+            </div>
+            <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+              {currentFeatured && (
+                <div className="relative aspect-[3/4] overflow-hidden rounded-2xl shadow-2xl">
+                  <Image
+                    src={currentFeatured.coverImage}
+                    alt={currentFeatured.title}
+                    fill
+                    className="object-cover"
+                    priority
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                    <p className="text-sm font-medium text-white/80">
+                      Featured Book
+                    </p>
+                    <h3 className="font-serif text-2xl font-bold">
+                      {currentFeatured.title}
+                    </h3>
+                    <p className="text-white/80">{currentFeatured.author}</p>
+                  </div>
+                  <div className="absolute right-4 top-1/2 flex -translate-y-1/2 flex-col gap-2">
+                    <Button
+                      size="icon"
+                      variant="secondary"
+                      className="h-10 w-10 rounded-full"
+                      onClick={prevFeatured}
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="secondary"
+                      className="h-10 w-10 rounded-full"
+                      onClick={nextFeatured}
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="border-y border-border bg-card py-8">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+            {features.map((feature) => (
+              <div key={feature.title} className="flex items-center gap-3">
+                <div className="rounded-full bg-primary/10 p-3">
+                  <feature.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <p className="font-medium">{feature.title}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {feature.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-2xl font-bold md:text-3xl">
+                Browse by Category
+              </h2>
+              <p className="mt-1 text-muted-foreground">
+                Find your perfect genre
+              </p>
+            </div>
+            <Button variant="ghost" asChild>
+              <Link href="/categories">
+                View All
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-8">
+            {categories.map((category) => (
+              <Link
+                key={category.name}
+                href={`/books?category=${encodeURIComponent(category.name)}`}
+                className="group"
+              >
+                <Card className="overflow-hidden border-border/50 transition-all hover:border-primary hover:shadow-md">
+                  <div className="relative aspect-square overflow-hidden bg-secondary">
+                    <Image
+                      src="/images/category.jpg"
+                      alt={category.name}
+                      fill
+                      className="object-cover transition-transform group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/40" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+                      <span className="font-serif text-sm font-semibold">
+                        {category.name}
+                      </span>
+                      <span className="text-xs text-white/80">
+                        {category.count} books
+                      </span>
+                    </div>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Bestsellers */}
+      <section className="bg-secondary/30 py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-2xl font-bold md:text-3xl">
+                Bestsellers
+              </h2>
+              <p className="mt-1 text-muted-foreground">
+                Our most popular reads
+              </p>
+            </div>
+            <Button variant="ghost" asChild>
+              <Link href="/books?filter=bestseller">
+                View All
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+            {bestsellers.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* New Arrivals */}
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-2xl font-bold md:text-3xl">
+                New Arrivals
+              </h2>
+              <p className="mt-1 text-muted-foreground">
+                Fresh titles just in
+              </p>
+            </div>
+            <Button variant="ghost" asChild>
+              <Link href="/books?filter=new">
+                View All
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+            {newArrivals.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter CTA */}
+      <section className="bg-primary py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 text-center">
+          <h2 className="font-serif text-2xl font-bold text-primary-foreground md:text-3xl">
+            Join Our Reading Community
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-primary-foreground/80">
+            Subscribe to our newsletter for exclusive deals, new arrivals, and
+            book recommendations tailored just for you.
+          </p>
+          <div className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              className="flex-1 rounded-md border-0 bg-primary-foreground px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+            <Button
+              size="lg"
+              className="bg-accent text-accent-foreground hover:bg-accent/90"
+            >
+              Subscribe
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="mb-8 text-center">
+            <h2 className="font-serif text-2xl font-bold md:text-3xl">
+              What Our Readers Say
+            </h2>
+            <p className="mt-1 text-muted-foreground">
+              Trusted by book lovers across the Philippines
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {testimonials.map((testimonial, index) => (
+              <Card key={index} className="border-border/50">
+                <CardContent className="p-6">
+                  <div className="mb-4 flex">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className="h-4 w-4 fill-yellow-400 text-yellow-400"
+                      />
+                    ))}
+                  </div>
+                  <p className="mb-4 text-muted-foreground">
+                    &ldquo;{testimonial.text}&rdquo;
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <div className="relative h-10 w-10 overflow-hidden rounded-full bg-secondary">
+                      <Image
+                        src={testimonial.avatar}
+                        alt={testimonial.name}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p className="font-medium">{testimonial.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {testimonial.location}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
